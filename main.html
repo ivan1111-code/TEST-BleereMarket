@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        /* Шапка с корзиной */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .cart-icon-container {
+            position: relative;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .cart-icon {
+            font-size: 32px;
+        }
+        
+        .circle {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background-color: #ff4444;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        /* Карточки товаров */
+        .products {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            width: 250px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .product-image1 {
+            width: 150px;
+            height: 150px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+        }
+        
+        .product-title {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .product-price {
+            font-size: 20px;
+            color: #4CAF50;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .add-button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            color: white;
+        }
+        
+        .venmo-button {
+            background-color: #007bff;
+        }
+        
+        .venmo-button:hover {
+            background-color: #0056b3;
+        }
+        
+        .blik-button {
+            background-color: #28a745;
+        }
+        
+        .blik-button:hover {
+            background-color: #1e7e34;
+        }
+        
+        .plink-button {
+            background-color: #ffc107;
+            color: #333;
+        }
+        
+        .plink-button:hover {
+            background-color: #e0a800;
+        }
+        
+        .cart-link {
+            text-decoration: none;
+            color: inherit;
+        }
+        img {
+            width: 90%;
+            height: 100%;
+        }
+        .img1 {
+            width: 75%;
+            height: 75%;
+        }
+    </style>
+</head>
+<body style="background-image: url(../images/psun.png);">
+    <div class="header">
+        <h1>BleereMarket</h1>
+        <a href="cart.html" class="cart-icon-container cart-link">
+            <span class="cart-icon">🛒</span>
+            <span class="circle" id="cart-counter">0</span>
+        </a>
+    </div>
+    
+    <div class="products">
+        <!-- Venmo -->
+        <div class="product-card">
+            <div class="product-image"><img src="../images/venmo.jpg" alt="venmo" class="img1"></div>
+            <div class="product-price">10$</div>
+            <button onclick="addToCart('venmo')" class="add-button venmo-button">Добавить в корзину</button>
+        </div>
+        
+        <!-- Blik -->
+        <div class="product-card">
+            <div class="product-image"><img src="../images/blik.png" alt="blik" class="img2"></div>
+            <div class="product-price">10$</div>
+            <button onclick="addToCart('blik')" class="add-button blik-button">Добавить в корзину</button>
+        </div>
+        
+        <!-- Plink -->
+        <div class="product-card">
+            <div class="product-image"><img src="../images/plink.webp" alt="plink" class="img3"></div>
+            <div class="product-price">10$</div>
+            <button onclick="addToCart('plink')" class="add-button plink-button">Добавить в корзину</button>
+        </div>
+    </div>
+    
+    <script>
+        // Загрузка корзины
+async function loadCart() {
+    // Игнорируем package.json, берем только из localStorage
+    return JSON.parse(localStorage.getItem('cart')) || {
+        venmo: { count: 0, name: 'Venmo', price: 10 },
+        blik: { count: 0, name: 'Blik', price: 10 },
+        plink: { count: 0, name: 'Plink', price: 10 }
+    };
+}
+        
+        // Сохранение корзины
+        async function saveCart(cart) {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            await updateCounter(cart);
+        }
+        
+        // Обновление счетчика
+        async function updateCounter(cart) {
+            const total = cart.venmo.count + cart.blik.count + cart.plink.count;
+            const counter = document.getElementById('cart-counter');
+            
+            if (counter) {
+                counter.textContent = total;
+                counter.style.display = total === 0 ? 'none' : 'flex';
+            }
+        }
+        
+        // Добавление товара
+        async function addToCart(productType) {
+            const cart = await loadCart();
+            cart[productType].count += 1;
+            await saveCart(cart);
+            
+            // Анимация кнопки
+            const button = event.target;
+            button.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 100);
+            
+            // Визуальное подтверждение
+            const productNames = {
+                venmo: 'Venmo',
+                blik: 'Blik',
+                plink: 'Plink'
+            };
+            
+            showNotification(`${productNames[productType]} добавлен в корзину!`);
+        }
+        
+        // Уведомление
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: #4CAF50;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 5px;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 2000);
+        }
+        
+        // Добавляем анимации
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', async () => {
+            const cart = await loadCart();
+            await updateCounter(cart);
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

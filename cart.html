@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        /* Шапка */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .back-link {
+            text-decoration: none;
+            color: #333;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .back-link:hover {
+            color: #007bff;
+        }
+        
+        .cart-icon-container {
+            position: relative;
+        }
+        
+        .cart-icon {
+            font-size: 32px;
+        }
+        
+        .circle {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background-color: #ff4444;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        /* Вкладки */
+        .tabs-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .tabs-header {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .tab-button {
+            padding: 15px 30px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #666;
+            position: relative;
+            transition: all 0.3s;
+            flex: 1;
+        }
+        
+        .tab-button:hover {
+            background: #e9ecef;
+        }
+        
+        .tab-button.active {
+            color: #007bff;
+            background: white;
+        }
+        
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #007bff;
+        }
+        
+        .badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Карточка товара в корзине */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-info {
+            flex: 2;
+        }
+        
+        .item-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .item-price {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .item-quantity {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #dee2e6;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        
+        .quantity-btn:hover {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .quantity-value {
+            font-size: 16px;
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .item-total {
+            flex: 1;
+            text-align: right;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .remove-btn {
+            padding: 5px 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 15px;
+            transition: background 0.3s;
+        }
+        
+        .remove-btn:hover {
+            background: #c82333;
+        }
+        
+        /* Итоговая сумма */
+        .cart-summary {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .summary-row.total {
+            border-bottom: none;
+            font-size: 20px;
+            font-weight: bold;
+            color: #007bff;
+            padding-top: 20px;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        
+        .checkout-btn:hover {
+            background: #218838;
+        }
+        
+        .clear-btn {
+            width: 100%;
+            padding: 10px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .clear-btn:hover {
+            background: #5a6268;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        .empty-cart h2 {
+            margin-bottom: 20px;
+        }
+        
+        .empty-cart a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .empty-cart a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="main.html" class="back-link">← Назад в магазин</a>
+        <h1>🛒 Корзина</h1>
+        <div class="cart-icon-container">
+            <span class="cart-icon">🛒</span>
+            <span class="circle" id="cart-counter">0</span>
+        </div>
+    </div>
+    
+    <div class="tabs-container" id="tabsContainer">
+        <div class="tabs-header" id="tabsHeader"></div>
+        <div id="tabContents"></div>
+    </div>
+    
+    <div class="cart-summary" id="cartSummary">
+        <div class="summary-row">
+            <span>Товары:</span>
+            <span id="totalItems">0</span>
+        </div>
+        <div class="summary-row">
+            <span>Сумма:</span>
+            <span id="subtotal">0 $</span>
+        </div>
+        <div class="summary-row total">
+            <span>Итого:</span>
+            <span id="totalPrice">0 $</span>
+        </div>
+        <button class="checkout-btn" onclick="checkout()">Оформить заказ</button>
+        <button class="clear-btn" onclick="clearCart()">Очистить корзину</button>
+    </div>
+
+<script>
+    // ========== ЗАГРУЗКА И СОХРАНЕНИЕ ==========
+    
+    function loadCart() {
+        return JSON.parse(localStorage.getItem('cart')) || {
+            venmo: { count: 0, name: 'Venmo', price: 10 },
+            blik: { count: 0, name: 'Blik', price: 10 },
+            plink: { count: 0, name: 'Plink', price: 10 }
+        };
+    }
+    
+    function saveCart(cart) {
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCounter(cart);
+        renderCart();
+    }
+    
+    // ========== СЧЕТЧИК ==========
+    
+    function updateCounter(cart) {
+        const total = cart.venmo.count + cart.blik.count + cart.plink.count;
+        const counters = document.querySelectorAll('.circle');
+        
+        counters.forEach(counter => {
+            counter.textContent = total;
+            counter.style.display = total === 0 ? 'none' : 'flex';
+        });
+    }
+    
+    // ========== ПОДСЧЕТ СУММ ==========
+    
+    function calculateTotals(cart) {
+        let totalItems = 0;
+        let totalPrice = 0;
+        
+        for (let key in cart) {
+            totalItems += cart[key].count;
+            totalPrice += cart[key].count * cart[key].price;
+        }
+        
+        return { totalItems, totalPrice };
+    }
+    
+    function updateSummary(cart) {
+        const { totalItems, totalPrice } = calculateTotals(cart);
+        
+        document.getElementById('totalItems').textContent = totalItems;
+        document.getElementById('subtotal').textContent = totalPrice + ' $';
+        document.getElementById('totalPrice').textContent = totalPrice + ' $';
+    }
+    
+    // ========== ПРОВЕРКА КОРЗИНЫ ==========
+    
+    function isCartEmpty(cart) {
+        return cart.venmo.count === 0 && cart.blik.count === 0 && cart.plink.count === 0;
+    }
+    
+    // ========== ОТОБРАЖЕНИЕ КОРЗИНЫ ==========
+    
+    function renderCart() {
+        const cart = loadCart();
+        const tabsHeader = document.getElementById('tabsHeader');
+        const tabContents = document.getElementById('tabContents');
+        
+        if (isCartEmpty(cart)) {
+            tabsHeader.innerHTML = '';
+            tabContents.innerHTML = `
+                <div class="empty-cart">
+                    <h2>Корзина пуста</h2>
+                    <p>Перейдите в <a href="main.html">магазин</a>, чтобы добавить товары</p>
+                </div>
+            `;
+            updateSummary(cart);
+            return;
+        }
+        
+        // Очищаем
+        tabsHeader.innerHTML = '';
+        tabContents.innerHTML = '';
+        
+        let firstTab = true;
+        
+        // Создаем вкладки для каждого товара с количеством > 0
+        for (let key in cart) {
+            let item = cart[key];
+            if (item.count > 0) {
+                // Создаем кнопку вкладки
+                const tabButton = document.createElement('button');
+                tabButton.className = `tab-button ${firstTab ? 'active' : ''}`;
+                tabButton.setAttribute('data-tab', key);
+                tabButton.innerHTML = `
+                    ${item.name}
+                    <span class="badge">${item.count}</span>
+                `;
+                
+                tabButton.onclick = () => switchTab(key);
+                tabsHeader.appendChild(tabButton);
+                
+                // Создаем содержимое вкладки
+                const content = document.createElement('div');
+                content.id = `tab-${key}`;
+                content.className = `tab-content ${firstTab ? 'active' : ''}`;
+                
+                let itemsHTML = '';
+                for (let i = 0; i < item.count; i++) {
+                    itemsHTML += `
+                        <div class="cart-item" data-product="${key}">
+                            <div class="item-info">
+                                <div class="item-name">${item.name}</div>
+                                <div class="item-price">${item.price} $</div>
+                            </div>
+                            <div class="item-quantity">
+                                <div class="quantity-control">
+                                    <button class="quantity-btn" onclick="updateQuantity('${key}', -1)">-</button>
+                                    <span class="quantity-value">1</span>
+                                    <button class="quantity-btn" onclick="updateQuantity('${key}', 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="item-total">
+                                ${item.price} $
+                            </div>
+                            <button class="remove-btn" onclick="removeItem('${key}')">×</button>
+                        </div>
+                    `;
+                }
+                
+                content.innerHTML = itemsHTML;
+                tabContents.appendChild(content);
+                
+                firstTab = false;
+            }
+        }
+        
+        updateSummary(cart);
+    }
+    
+    // Переключение вкладок
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+        
+        document.querySelector(`.tab-button[data-tab="${tabId}"]`).classList.add('active');
+        document.getElementById(`tab-${tabId}`).classList.add('active');
+    }
+    
+    // ========== РАБОТА С КОЛИЧЕСТВОМ ==========
+    
+    function updateQuantity(productType, change) {
+        const cart = loadCart();
+        
+        if (change > 0) {
+            cart[productType].count += 1;
+        } else {
+            if (cart[productType].count > 1) {
+                cart[productType].count -= 1;
+            } else {
+                if (confirm('Удалить товар из корзины?')) {
+                    cart[productType].count = 0;
+                }
+            }
+        }
+        
+        saveCart(cart);
+    }
+    
+    function removeItem(productType) {
+        if (confirm('Удалить товар из корзины?')) {
+            const cart = loadCart();
+            cart[productType].count = 0;
+            saveCart(cart);
+        }
+    }
+    
+    function clearCart() {
+        if (confirm('Очистить корзину?')) {
+            const cart = loadCart();
+            cart.venmo.count = 0;
+            cart.blik.count = 0;
+            cart.plink.count = 0;
+            saveCart(cart);
+        }
+    }
+    
+    // ========== ОФОРМЛЕНИЕ ЗАКАЗА (ИСПРАВЛЕНО!) ==========
+    
+    function checkout() {
+        const cart = loadCart();
+        const { totalItems } = calculateTotals(cart);
+        
+        console.log('Переход к оплате. Товаров:', totalItems); // Для отладки
+        
+        if (totalItems === 0) {
+            alert('Корзина пуста! Добавьте товары перед оформлением заказа.');
+            return;
+        }
+        
+        // Переходим на страницу оплаты
+        window.location.href = 'payment.html';
+    }
+    
+    // ========== ИНИЦИАЛИЗАЦИЯ ==========
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const cart = loadCart();
+        updateCounter(cart);
+        renderCart();
+    });
+</script>
+</body>
+</html>

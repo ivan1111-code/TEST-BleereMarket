@@ -1,0 +1,22 @@
+{
+  "name": "shopping-cart",
+  "version": "1.0.0",
+  "description": "Данные корзины",
+  "cart": {
+    "venmo": {
+      "count": 0,
+      "name": "Venmo",
+      "price": 10     
+    },
+    "blik": {
+      "count": 0,
+      "name": "Blik",
+      "price": 10  
+    },
+    "plink": {
+      "count": 0,
+      "name": "Plink",
+      "price": 10
+    }
+  }
+}
